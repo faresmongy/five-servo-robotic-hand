@@ -1,0 +1,37 @@
+# Robotic arm that copies your hand
+
+A five-servo robotic arm that mirrors the movement of a human hand in real time.
+
+A webcam feed goes to MediaPipe's hand tracking. For each of the five fingers the script measures the distance between the fingertip and the base of that finger, turns it into a 0-180 degree value, smooths it so the servos do not jitter, and writes the five values as one line over the serial port. An Arduino reads that line and drives the servos.
+
+## What you need
+
+- Python 3 with `opencv-python`, `mediapipe` and `pyserial`
+- An Arduino with five servos, running a sketch that reads five comma-separated angles from serial
+- A webcam
+
+## Run it
+
+```bash
+pip install opencv-python mediapipe pyserial
+python roput.py
+```
+
+Before running, set the serial port to the one your board uses. It is hard-coded as `COM9` in `roput.py`:
+
+```python
+arduino = serial.Serial('COM9', 115200)
+```
+
+Press `q` in the camera window to stop.
+
+## How it works
+
+1. MediaPipe returns 21 hand landmarks per frame.
+2. For each finger, `calc_angle` takes the tip and the base landmark, measures the distance between them and maps it to an angle, with a larger scale for the thumb so its shorter range still spans the servo travel.
+3. The angles are smoothed (`smooth`, factor 0.4) against the previous frame.
+4. The five angles are sent as `thumb,index,middle,ring,pinky` on one line at 115200 baud.
+
+## Honest limits
+
+The angle is estimated from the distance between two landmarks, not from the real joint angle, so the mapping is approximate and calibrated by eye. These are hobby servos with no position feedback, so the arm follows the hand roughly rather than precisely. Good for a demo, not for anything that needs accuracy.
