@@ -141,6 +141,20 @@ The angle is estimated from the distance between two landmarks, not from the rea
 
 There is also no measured accuracy: nothing in this repository says how closely the arm follows a hand, and the sketch in `arduino/` is a reference implementation of the protocol rather than a copy of what runs on the physical arm.
 
+## Technical decisions
+
+- **MediaPipe for the hand, plain Python for the geometry.** No training, no dataset, and the angles stay inspectable arithmetic.
+- **Angles computed tip-to-base and clamped to a per-finger safe range before they are sent.** A bad landmark must not be able to drive a servo into its own stop.
+- **The serial link is a separate module from the vision code**, so it can be tested against a mock port without a board attached.
+- **One line of text per frame, five integers**, and anything that does not parse is rejected rather than guessed at.
+- **A moving-average filter and a calibration step**, because raw landmarks jitter and every arm has different travel.
+
+## Problems hit and how they were fixed
+
+- Serial reads and writes had no timeouts, so a board that stopped answering could hang the loop. Both now time out.
+- A dropped connection was not noticed, and the program kept writing into a closed port. It is now detected, closed and reopened.
+- The port was hard-coded to `COM9`. It is now chosen in the config, with auto-detection as the default.
+
 ## Tests
 
 ```bash
