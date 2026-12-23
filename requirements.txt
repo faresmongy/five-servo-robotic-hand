@@ -1,3 +1,5 @@
+# mediapipe's legacy solutions API (mp.solutions.hands) is what this script
+# uses; it was removed in mediapipe 0.10.30 and in 1.x, so the pin matters.
 opencv-python>=4.8
-mediapipe>=0.10
+mediapipe>=0.10,<0.10.30
 pyserial>=3.5

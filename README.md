@@ -42,6 +42,18 @@ Press `q` in the camera window to stop.
 
 ## How it works
 
+The script is split into modules, so the camera side and the Arduino side do not
+know about each other:
+
+```
+roput.py              the loop: read a frame, get angles, send them
+roput_arm/vision.py   camera and MediaPipe hand tracking
+roput_arm/mapping.py  landmarks to angles (pure geometry, no camera, no port)
+roput_arm/serial_link.py  open the port, write one line
+roput_arm/config.py   settings from roput.config.json
+roput_arm/ports.py    which serial port to use
+```
+
 1. MediaPipe returns 21 hand landmarks per frame.
 2. For each finger, `calc_angle` takes the tip and the base landmark, measures the distance between them and maps it to an angle, with a larger scale for the thumb so its shorter range still spans the servo travel.
 3. The angles are smoothed (`smooth`, factor 0.4) against the previous frame.
