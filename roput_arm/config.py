@@ -17,9 +17,11 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, Mapping
+
+from .mapping import DEFAULT_SCALE, FINGERS, MAX_ANGLE, MIN_ANGLE
 
 DEFAULT_CONFIG_NAME = "roput.config.json"
 ENV_VAR = "ROPUT_CONFIG"
@@ -52,8 +54,20 @@ class SerialSettings:
 
 
 @dataclass(frozen=True)
+class ServoSettings:
+    """The angle range each servo may be driven to, and the mapping scale."""
+
+    #: Angles outside this range are clamped to it before anything is sent.
+    safe_min: int = 10
+    safe_max: int = 170
+    #: Degrees per pixel of fingertip-to-base distance, per finger.
+    scale: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_SCALE))
+
+
+@dataclass(frozen=True)
 class Config:
     serial: SerialSettings = SerialSettings()
+    servos: ServoSettings = ServoSettings()
     camera_index: int = 0
     #: Where the settings came from, for ``--show-config`` and error messages.
     source: str = "defaults"
@@ -91,7 +105,7 @@ def parse_config(data: Any, source: str = "<memory>") -> Config:
     if not isinstance(data, dict):
         raise ConfigError(f"{source}: expected a JSON object at the top level")
 
-    _reject_unknown(source, data, {"serial", "camera"})
+    _reject_unknown(source, data, {"serial", "camera", "servos"})
 
     serial_data = data.get("serial", {})
     if not isinstance(serial_data, dict):
@@ -150,7 +164,40 @@ def parse_config(data: Any, source: str = "<memory>") -> Config:
     if camera_index < 0:
         raise ConfigError(f"{source}: camera.index must be zero or more, got {camera_index}")
 
-    return Config(serial=serial, camera_index=camera_index, source=source)
+    servos = _parse_servos(data.get("servos", {}), source)
+
+    return Config(serial=serial, servos=servos, camera_index=camera_index, source=source)
+
+
+def _parse_servos(data: Any, source: str) -> ServoSettings:
+    where = f"{source}: servos"
+    if not isinstance(data, dict):
+        raise ConfigError(f"{where} must be a JSON object")
+    _reject_unknown(where, data, {"safe_range", "scale"})
+
+    defaults = ServoSettings()
+    safe_range = data.get("safe_range", [defaults.safe_min, defaults.safe_max])
+    if not isinstance(safe_range, list) or len(safe_range) != 2:
+        raise ConfigError(f"{where}.safe_range must be two whole numbers, e.g. [10, 170]")
+    low = _as_int(safe_range[0], f"{where}.safe_range[0]")
+    high = _as_int(safe_range[1], f"{where}.safe_range[1]")
+    if not MIN_ANGLE <= low < high <= MAX_ANGLE:
+        raise ConfigError(
+            f"{where}.safe_range must satisfy {int(MIN_ANGLE)} <= min < max <= "
+            f"{int(MAX_ANGLE)}, got [{low}, {high}]"
+        )
+
+    scale_data = data.get("scale", {})
+    if not isinstance(scale_data, dict):
+        raise ConfigError(f"{where}.scale must be a JSON object")
+    _reject_unknown(f"{where}.scale", scale_data, set(FINGERS))
+    scale = dict(defaults.scale)
+    for finger, value in scale_data.items():
+        scale[finger] = _as_number(value, f"{where}.scale.{finger}")
+        if scale[finger] <= 0:
+            raise ConfigError(f"{where}.scale.{finger} must be more than zero")
+
+    return ServoSettings(safe_min=low, safe_max=high, scale=scale)
 
 
 def config_path(explicit: str | os.PathLike[str] | None = None) -> Path | None:

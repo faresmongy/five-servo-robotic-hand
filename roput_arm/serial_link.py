@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import time
 
+from . import protocol
 from .config import SerialSettings
 
 try:  # pyserial is a dependency; the import stays soft so tests can inject a fake
@@ -125,6 +126,13 @@ class SerialLink:
                         f"({exc}), and the retry after reconnecting failed as well"
                     ) from exc
                 self._reconnect(exc)
+
+    def send_angles(self, angles, safe_range: tuple[int, int] | None = None) -> str:
+        """Validate the angles, then send them as one line. Returns the line sent."""
+        low, high = safe_range if safe_range is not None else (protocol.MIN_ANGLE, protocol.MAX_ANGLE)
+        line = protocol.encode_angles(angles, (low, high))
+        self.write_line(line)
+        return line
 
     def read_line(self, timeout: float | None = None) -> str:
         """Read one line from the board, waiting at most ``timeout`` seconds.

@@ -25,6 +25,7 @@ import sys
 from dataclasses import replace
 
 from roput_arm import mapping
+from roput_arm.protocol import ProtocolError
 from roput_arm.config import Config, ConfigError, load_config
 from roput_arm.ports import PortNotFound, describe_ports, list_ports, resolve_port
 from roput_arm.serial_link import LinkError, SerialLink
@@ -58,6 +59,7 @@ def print_config(config: Config) -> None:
     print(f"  serial.port        {config.serial.port}")
     print(f"  serial.baudrate    {config.serial.baudrate}")
     print(f"  serial.port_match  {config.serial.port_match}")
+    print(f"  servos.safe_range  {config.servos.safe_min}..{config.servos.safe_max}")
     print(f"  camera.index       {config.camera_index}")
 
 
@@ -77,8 +79,10 @@ def run_arm(config: Config, port: str) -> int:
                 break
             if frame.points is None:
                 continue  # no hand in this frame: hold the last position
-            angles = mapping.angles_from_distances(mapping.distances(frame.points))
-            link.write_line(mapping.format_angles(angles))
+            distances = mapping.distances(frame.points)
+            angles = mapping.angles_from_distances(distances, config.servos.scale)
+            safe = mapping.clamp_angles(angles, config.servos.safe_min, config.servos.safe_max)
+            link.send_angles(safe, (config.servos.safe_min, config.servos.safe_max))
     finally:
         tracker.close()
         link.close()
@@ -114,6 +118,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         return run_arm(config, port)
+    except ProtocolError as exc:
+        print(f"Refusing to send an invalid command: {exc}", file=sys.stderr)
+        return 2
     except (LinkError, VisionUnavailable) as exc:
         print(f"Problem: {exc}", file=sys.stderr)
         return 2

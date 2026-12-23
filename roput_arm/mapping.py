@@ -84,6 +84,11 @@ def angles_from_distances(
     }
 
 
-def format_angles(angles: dict[str, float]) -> str:
-    """The five angles as the line the Arduino expects, without the newline."""
-    return ",".join(str(int(round(angles[finger]))) for finger in FINGERS)
+def clamp_angles(angles: dict[str, float], low: float, high: float) -> dict[str, int]:
+    """Clamp each angle into the servo's safe range, as whole degrees.
+
+    The safe range is what the servo can physically reach without pressing
+    against its stop, so this is where the arm is protected from a hand at the
+    edge of the camera frame.
+    """
+    return {finger: int(round(clamp(angles[finger], low, high))) for finger in FINGERS}

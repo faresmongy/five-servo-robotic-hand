@@ -63,6 +63,10 @@ roput_arm/ports.py    which serial port to use
 3. The angles are smoothed (`smooth`, factor 0.4) against the previous frame.
 4. The five angles are sent as `thumb,index,middle,ring,pinky` on one line at 115200 baud.
 
+## Safe angles
+
+Angles are clamped to `servos.safe_range` (default `[10, 170]`) before they are sent, so a hand at the edge of the frame cannot drive a servo into its stop. The layer that writes to the port checks again and refuses to send anything that is not a whole number inside that range: text, `NaN`, a missing finger or a value past the limit raises an error instead of going to the board.
+
 ## Honest limits
 
 The angle is estimated from the distance between two landmarks, not from the real joint angle, so the mapping is approximate and calibrated by eye. These are hobby servos with no position feedback, so the arm follows the hand roughly rather than precisely. Good for a demo, not for anything that needs accuracy.
