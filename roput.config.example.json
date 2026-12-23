@@ -24,5 +24,9 @@
       "ring": 2.5,
       "pinky": 2.5
     }
+  },
+  "smoothing": {
+    "factor": 0.4,
+    "deadband": 1.0
   }
 }

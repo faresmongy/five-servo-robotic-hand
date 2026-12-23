@@ -63,6 +63,12 @@ roput_arm/ports.py    which serial port to use
 3. The angles are smoothed (`smooth`, factor 0.4) against the previous frame.
 4. The five angles are sent as `thumb,index,middle,ring,pinky` on one line at 115200 baud.
 
+## Calibration and smoothing
+
+The mapping assumes a fixed number of degrees per pixel of fingertip-to-base distance, which depends on the camera and on how far the hand is from it. `python roput.py --calibrate` measures the two ends of each finger's travel on your setup: hold the hand closed for three seconds, then open wide for three seconds. It saves the measured distances under `servos.calibration` in the config file, and from then on angles come from where the distance sits between closed and open. It refuses samples where a finger barely moved, and says which finger.
+
+Jitter is reduced in two ways: an exponential moving average (`smoothing.factor`, 0.4) and a deadband (`smoothing.deadband`, 1 degree) that ignores changes smaller than itself, so a still hand stops sending new commands instead of making the servos buzz.
+
 ## Safe angles
 
 Angles are clamped to `servos.safe_range` (default `[10, 170]`) before they are sent, so a hand at the edge of the frame cannot drive a servo into its stop. The layer that writes to the port checks again and refuses to send anything that is not a whole number inside that range: text, `NaN`, a missing finger or a value past the limit raises an error instead of going to the board.

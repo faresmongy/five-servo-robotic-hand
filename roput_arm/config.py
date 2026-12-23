@@ -21,6 +21,7 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, Mapping
 
+from .calibration import CalibrationError, FingerRange, ranges_from_json
 from .mapping import DEFAULT_SCALE, FINGERS, MAX_ANGLE, MIN_ANGLE
 
 DEFAULT_CONFIG_NAME = "roput.config.json"
@@ -62,12 +63,26 @@ class ServoSettings:
     safe_max: int = 170
     #: Degrees per pixel of fingertip-to-base distance, per finger.
     scale: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_SCALE))
+    #: Measured closed/open distances per finger, when the arm has been
+    #: calibrated with ``python roput.py --calibrate``.
+    calibration: dict[str, FingerRange] | None = None
+
+
+@dataclass(frozen=True)
+class SmoothingSettings:
+    """Jitter control: how much of each new reading to believe."""
+
+    #: Weight of the new reading in the moving average, 0 < factor <= 1.
+    factor: float = 0.4
+    #: Changes smaller than this many degrees are ignored completely.
+    deadband: float = 1.0
 
 
 @dataclass(frozen=True)
 class Config:
     serial: SerialSettings = SerialSettings()
     servos: ServoSettings = ServoSettings()
+    smoothing: SmoothingSettings = SmoothingSettings()
     camera_index: int = 0
     #: Where the settings came from, for ``--show-config`` and error messages.
     source: str = "defaults"
@@ -105,7 +120,7 @@ def parse_config(data: Any, source: str = "<memory>") -> Config:
     if not isinstance(data, dict):
         raise ConfigError(f"{source}: expected a JSON object at the top level")
 
-    _reject_unknown(source, data, {"serial", "camera", "servos"})
+    _reject_unknown(source, data, {"serial", "camera", "servos", "smoothing"})
 
     serial_data = data.get("serial", {})
     if not isinstance(serial_data, dict):
@@ -165,15 +180,22 @@ def parse_config(data: Any, source: str = "<memory>") -> Config:
         raise ConfigError(f"{source}: camera.index must be zero or more, got {camera_index}")
 
     servos = _parse_servos(data.get("servos", {}), source)
+    smoothing = _parse_smoothing(data.get("smoothing", {}), source)
 
-    return Config(serial=serial, servos=servos, camera_index=camera_index, source=source)
+    return Config(
+        serial=serial,
+        servos=servos,
+        smoothing=smoothing,
+        camera_index=camera_index,
+        source=source,
+    )
 
 
 def _parse_servos(data: Any, source: str) -> ServoSettings:
     where = f"{source}: servos"
     if not isinstance(data, dict):
         raise ConfigError(f"{where} must be a JSON object")
-    _reject_unknown(where, data, {"safe_range", "scale"})
+    _reject_unknown(where, data, {"safe_range", "scale", "calibration"})
 
     defaults = ServoSettings()
     safe_range = data.get("safe_range", [defaults.safe_min, defaults.safe_max])
@@ -197,7 +219,33 @@ def _parse_servos(data: Any, source: str) -> ServoSettings:
         if scale[finger] <= 0:
             raise ConfigError(f"{where}.scale.{finger} must be more than zero")
 
-    return ServoSettings(safe_min=low, safe_max=high, scale=scale)
+    calibration = None
+    calibration_data = data.get("calibration")
+    if calibration_data is not None:
+        if not isinstance(calibration_data, dict):
+            raise ConfigError(f"{where}.calibration must be a JSON object")
+        try:
+            calibration = ranges_from_json(calibration_data)
+        except CalibrationError as exc:
+            raise ConfigError(f"{where}.calibration: {exc}") from exc
+
+    return ServoSettings(safe_min=low, safe_max=high, scale=scale, calibration=calibration)
+
+
+def _parse_smoothing(data: Any, source: str) -> SmoothingSettings:
+    where = f"{source}: smoothing"
+    if not isinstance(data, dict):
+        raise ConfigError(f"{where} must be a JSON object")
+    _reject_unknown(where, data, {"factor", "deadband"})
+
+    defaults = SmoothingSettings()
+    factor = _as_number(data.get("factor", defaults.factor), f"{where}.factor")
+    deadband = _as_number(data.get("deadband", defaults.deadband), f"{where}.deadband")
+    if not 0 < factor <= 1:
+        raise ConfigError(f"{where}.factor must be more than 0 and at most 1, got {factor}")
+    if deadband < 0:
+        raise ConfigError(f"{where}.deadband must be zero or more, got {deadband}")
+    return SmoothingSettings(factor=factor, deadband=deadband)
 
 
 def config_path(explicit: str | os.PathLike[str] | None = None) -> Path | None:
