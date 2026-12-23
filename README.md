@@ -95,7 +95,25 @@ There is also no measured accuracy: nothing in this repository says how closely 
 
 ## Tests
 
-There is no automated test suite. The script needs a webcam and an Arduino with five servos on a serial port, and neither can run in CI. The GitHub workflow checks that the file compiles and that it passes ruff.
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+102 tests, none of which needs a camera, an Arduino or a serial port:
+
+| file | what it checks |
+| --- | --- |
+| `tests/test_mapping.py` | tip-to-base distances, the distance-to-angle mapping and its clamps, whole-degree output |
+| `tests/test_protocol.py` | the line format, finger order, and the rejection of text, `NaN`, out-of-range values, missing and extra fingers |
+| `tests/test_serial_link.py` | the serial handler against a mock port: what is written, the timeouts passed to the port, reconnect after a drop, a write timeout that is not retried, reads that time out |
+| `tests/test_config.py` | defaults, overrides, and the error for each bad setting, by name |
+| `tests/test_filtering.py` | the deadband, the moving average, and that the filter really does reduce jitter |
+| `tests/test_calibration.py` | percentile ranges, refusal of a finger that barely moved, save and load round trip |
+| `tests/test_ports.py` | auto-detection, a named port that is missing, a pattern that matches nothing |
+| `tests/test_vision.py` | the tracker against a fake frame source; skipped when opencv or mediapipe is not installed |
+
+The GitHub workflow runs ruff and pytest on every push.
 
 ## Licence
 

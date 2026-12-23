@@ -1,8 +1,9 @@
 name: CI
 
-# There is no test suite: the script needs a webcam and an Arduino with five
-# servos on a serial port, which a runner does not have. This workflow checks
-# that the file still compiles and passes the linter.
+# The tests cover the parts that need no hardware: the angle mapping, the
+# protocol validation, the config file, the smoothing filter, the calibration
+# arithmetic and the serial handler against a mock port. Nothing here opens a
+# camera or a serial port, so it all runs on a runner.
 
 on:
   push:
@@ -10,7 +11,7 @@ on:
   pull_request:
 
 jobs:
-  lint:
+  lint-and-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,12 +19,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
 
-      - name: Install ruff
-        run: python -m pip install --upgrade pip ruff
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      # Optional: tests/test_vision.py skips itself when these are missing, so a
+      # failure to install them (no wheels for a new Python, missing libGL on the
+      # runner) must not fail the build.
+      - name: Install the camera libraries
+        continue-on-error: true
+        run: pip install -r requirements.txt
 
       - name: Lint
         run: ruff check .
 
-      - name: Compile check
-        run: python -m py_compile roput.py
+      - name: Test
+        run: python -m pytest -q

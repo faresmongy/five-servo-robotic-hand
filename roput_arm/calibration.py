@@ -24,6 +24,10 @@ from typing import Mapping
 from .mapping import FINGERS, MAX_ANGLE, MIN_ANGLE, clamp
 
 
+#: A finger has to travel at least this many pixels between the two steps.
+MIN_TRAVEL_PX = 10.0
+
+
 class CalibrationError(Exception):
     """The samples do not describe a usable range."""
 
@@ -82,25 +86,30 @@ class CalibrationSession:
     def result(self) -> dict[str, FingerRange]:
         """The measured range per finger, or :class:`CalibrationError` if unusable."""
         ranges = {}
+        problems = []
         for finger in FINGERS:
             closed_frames = self.closed_samples[finger]
             open_frames = self.open_samples[finger]
             if not closed_frames or not open_frames:
-                raise CalibrationError(
-                    f"no samples for the {finger} finger; hold the whole hand in view during "
-                    "both steps and run the calibration again"
-                )
+                problems.append(f"{finger} ({len(closed_frames)} closed, {len(open_frames)} open)")
+                continue
             # Percentiles rather than min/max, so one stray frame at the start
             # or the end of a step does not set the range.
             closed = _percentile(closed_frames, self.margin)
             opened = _percentile(open_frames, 1 - self.margin)
-            if opened - closed < 10:
-                raise CalibrationError(
-                    f"the {finger} measured {closed:.1f} px closed and {opened:.1f} px open: it "
-                    "has to move at least 10 px between the two steps. Move the finger further "
-                    "and run the calibration again."
-                )
+            if opened - closed < MIN_TRAVEL_PX:
+                problems.append(f"{finger} ({closed:.1f} px closed, {opened:.1f} px open)")
+                continue
             ranges[finger] = FingerRange(closed=round(closed, 2), open=round(opened, 2))
+
+        if problems:
+            raise CalibrationError(
+                "these fingers were not usable: "
+                + "; ".join(problems)
+                + f". Each finger needs at least {MIN_TRAVEL_PX:.0f} px of travel between the "
+                "closed and the open step, and samples from both steps. Hold the whole hand in "
+                "view, move the finger further, and run the calibration again."
+            )
         return ranges
 
 
