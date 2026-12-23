@@ -3,6 +3,8 @@
     "port": "auto",
     "baudrate": 115200,
     "port_match": "Arduino|CH340|CH341|USB Serial|usbmodem|ttyACM",
+    "read_timeout": 1.0,
+    "write_timeout": 0.5,
     "settle_seconds": 2.0,
     "reconnect_attempts": 3,
     "reconnect_delay": 1.0

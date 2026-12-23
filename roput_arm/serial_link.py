@@ -18,12 +18,15 @@ from .config import SerialSettings
 
 try:  # pyserial is a dependency; the import stays soft so tests can inject a fake
     import serial
-    from serial import SerialException
+    from serial import SerialException, SerialTimeoutException
 except ImportError:  # pragma: no cover - pyserial is in requirements.txt
     serial = None
 
     class SerialException(OSError):
         """Stand-in so the except clauses still work when pyserial is missing."""
+
+    class SerialTimeoutException(SerialException):
+        """Stand-in for the pyserial timeout error."""
 
 
 class LinkError(RuntimeError):
@@ -78,7 +81,12 @@ class SerialLink:
             factory = serial.Serial
 
         try:
-            self._handle = factory(self._port, self._settings.baudrate)
+            self._handle = factory(
+                self._port,
+                self._settings.baudrate,
+                timeout=self._settings.read_timeout,
+                write_timeout=self._settings.write_timeout,
+            )
         except (SerialException, OSError) as exc:
             raise LinkError(f"could not open serial port {self._port!r}: {exc}") from exc
 
@@ -100,6 +108,15 @@ class SerialLink:
             try:
                 self._handle.write(payload)
                 return
+            except SerialTimeoutException as exc:
+                # The board stopped reading its serial line; reconnecting will not
+                # help until the sketch is running again, so say so instead.
+                self.close()
+                raise LinkLost(
+                    f"writing to {self._port!r} timed out after "
+                    f"{self._settings.write_timeout}s: the board is not reading its serial "
+                    "line. Check that the sketch is running and that serial.baudrate matches it."
+                ) from exc
             except (SerialException, OSError) as exc:
                 if attempt == 2:
                     self.close()
@@ -108,6 +125,45 @@ class SerialLink:
                         f"({exc}), and the retry after reconnecting failed as well"
                     ) from exc
                 self._reconnect(exc)
+
+    def read_line(self, timeout: float | None = None) -> str:
+        """Read one line from the board, waiting at most ``timeout`` seconds.
+
+        The reference sketch sends nothing back, so this is for boards whose
+        sketch acknowledges a command or reports status. A read that times out
+        raises :class:`LinkError` instead of blocking the loop.
+        """
+        if self._handle is None:
+            raise LinkError("serial port is not open; call open() first")
+
+        handle = self._handle
+        wait = self._settings.read_timeout if timeout is None else timeout
+        original = getattr(handle, "timeout", None)
+        try:
+            handle.timeout = wait
+        except (SerialException, OSError):
+            original = None
+
+        try:
+            raw = handle.readline()
+        except SerialTimeoutException as exc:
+            raise LinkError(f"timed out after {wait}s waiting for a reply from {self._port!r}") from exc
+        except (SerialException, OSError) as exc:
+            self._reconnect(exc)
+            raise LinkError(f"the connection to {self._port!r} dropped while reading: {exc}") from exc
+        finally:
+            if original is not None:
+                try:
+                    handle.timeout = original
+                except (SerialException, OSError):
+                    pass
+
+        text = raw.decode("ascii", errors="replace").strip()
+        if not text:
+            raise LinkError(
+                f"no reply from {self._port!r} within {wait}s; is the sketch sending anything back?"
+            )
+        return text
 
     def _reconnect(self, cause: Exception) -> None:
         """Close the dead port and try to open it again."""

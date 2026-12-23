@@ -36,6 +36,8 @@ python roput.py --list-ports     # what the system reports
 python roput.py --show-config    # what the script will use, and from which file
 ```
 
+Every read and write has a timeout: `serial.write_timeout` (0.5s by default) is how long a write may block before it is treated as a dead link, and `serial.read_timeout` (1s) is how long a read waits for a line before giving up. The script never sits waiting on the port forever.
+
 If the USB cable is pulled while the script is running, the link closes the dead port and tries to reopen it (`serial.reconnect_attempts` times, `serial.reconnect_delay` seconds apart). When that fails it stops with a message naming the port and the reason, instead of freezing. `serial.settle_seconds` is how long to wait after opening the port before sending, because the board resets when the port opens.
 
 `--port COM4` overrides the file for one run, and `ROPUT_CONFIG=/path/to/settings.json` points at a different file. If the chosen port is not there, the script stops with a message that lists the ports it did find instead of failing with a traceback.

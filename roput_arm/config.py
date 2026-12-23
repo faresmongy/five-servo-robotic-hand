@@ -39,6 +39,10 @@ class SerialSettings:
     #: Case-insensitive regex matched against the port name and description
     #: when ``port`` is ``auto``; empty means "take the first port".
     port_match: str = "Arduino|CH340|CH341|USB Serial|usbmodem|ttyACM"
+    #: Seconds a read may wait for a line before it gives up.
+    read_timeout: float = 1.0
+    #: Seconds a write may block before it is treated as a dead link.
+    write_timeout: float = 0.5
     #: The board resets when the port opens; wait this long before sending.
     settle_seconds: float = 2.0
     #: How many times to reopen the port after the connection drops.
@@ -102,6 +106,14 @@ def parse_config(data: Any, source: str = "<memory>") -> Config:
         port_match=_as_text(
             serial_data.get("port_match", defaults.port_match), f"{source}: serial.port_match"
         ),
+        read_timeout=_as_number(
+            serial_data.get("read_timeout", defaults.read_timeout),
+            f"{source}: serial.read_timeout",
+        ),
+        write_timeout=_as_number(
+            serial_data.get("write_timeout", defaults.write_timeout),
+            f"{source}: serial.write_timeout",
+        ),
         settle_seconds=_as_number(
             serial_data.get("settle_seconds", defaults.settle_seconds),
             f"{source}: serial.settle_seconds",
@@ -119,6 +131,10 @@ def parse_config(data: Any, source: str = "<memory>") -> Config:
         raise ConfigError(f"{source}: serial.baudrate must be positive, got {serial.baudrate}")
     if serial.port.strip() == "":
         raise ConfigError(f"{source}: serial.port is empty; use 'auto' or a port name like COM4")
+    if serial.read_timeout <= 0:
+        raise ConfigError(f"{source}: serial.read_timeout must be more than zero")
+    if serial.write_timeout <= 0:
+        raise ConfigError(f"{source}: serial.write_timeout must be more than zero")
     if serial.settle_seconds < 0:
         raise ConfigError(f"{source}: serial.settle_seconds must be zero or more")
     if serial.reconnect_attempts < 0:
