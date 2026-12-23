@@ -1,6 +1,6 @@
-# Robotic arm that copies your hand
+# Five-servo robotic hand
 
-A five-servo robotic arm that mirrors the movement of a human hand in real time.
+A five-servo robotic hand that mirrors the movement of a human hand in real time: five servos, one per finger.
 
 A webcam feed goes to MediaPipe's hand tracking. For each of the five fingers the script measures the distance between the fingertip and the base of that finger, turns it into a 0-180 degree value, smooths it so the servos do not jitter, and writes the five values as one line over the serial port. An Arduino reads that line and drives the servos.
 
@@ -88,8 +88,10 @@ Check all of these before flashing, and change what does not match:
 | --- | --- |
 | [`docs/MAPPING.md`](docs/MAPPING.md) | which landmarks are used, how a distance becomes an angle, what calibration changes, why the result is approximate |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | the exact line format, the baud rate, what the board does with a bad line, the timeouts, what happens when the cable is pulled |
-| [`docs/HARDWARE.md`](docs/HARDWARE.md) | the parts, the wiring that can be inferred from the code, and the documentation that is missing |
+| [`docs/HARDWARE.md`](docs/HARDWARE.md) | the parts, an estimate of what they cost with the prices and shops it came from, and the documentation that is missing |
+| [`docs/WIRING.md`](docs/WIRING.md) | the pin table and a wiring diagram, labelled as the reference build with example pins |
 | [`docs/FLASHING.md`](docs/FLASHING.md) | flashing the sketch with the Arduino IDE or arduino-cli, and the serial-monitor check before running the script |
+| [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md) | assembly and run steps in order, from mounting the servos to pressing q, with a symptom table for when something does not move |
 
 ### The loop
 
