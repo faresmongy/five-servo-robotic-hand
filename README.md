@@ -22,8 +22,9 @@ stay.
 
 The clip shows the loop running on the real arm. It is not a measurement: there
 is no terminal close-up, no slow sweep and no pan across the wiring, and nothing
-in it says how closely the arm follows the hand. A still of the same build is in
-[`docs/HARDWARE.md`](docs/HARDWARE.md).
+in it says how closely the arm follows the hand. The recording is cropped to the
+build and re-encoded for size, and the action runs continuously with no cuts. A
+still of the same build is in [`docs/HARDWARE.md`](docs/HARDWARE.md).
 
 ## What you need
 
