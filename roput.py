@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-import time
 from dataclasses import replace
 
 from roput_arm import mapping
@@ -30,10 +29,6 @@ from roput_arm.config import Config, ConfigError, load_config
 from roput_arm.ports import PortNotFound, describe_ports, list_ports, resolve_port
 from roput_arm.serial_link import LinkError, SerialLink
 from roput_arm.vision import HandTracker, VisionUnavailable
-
-#: The Arduino resets when the serial port opens and needs a moment before it reads.
-SETTLE_SECONDS = 2.0
-
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Mirror your hand on a five-servo robotic arm.")
@@ -74,7 +69,6 @@ def run_arm(config: Config, port: str) -> int:
     try:
         link.open()
         print(f"Connected to {link.port} at {config.serial.baudrate} baud")
-        time.sleep(SETTLE_SECONDS)
 
         tracker.open()
         while True:

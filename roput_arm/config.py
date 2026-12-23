@@ -39,6 +39,12 @@ class SerialSettings:
     #: Case-insensitive regex matched against the port name and description
     #: when ``port`` is ``auto``; empty means "take the first port".
     port_match: str = "Arduino|CH340|CH341|USB Serial|usbmodem|ttyACM"
+    #: The board resets when the port opens; wait this long before sending.
+    settle_seconds: float = 2.0
+    #: How many times to reopen the port after the connection drops.
+    reconnect_attempts: int = 3
+    #: Seconds to wait between reconnect attempts.
+    reconnect_delay: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -62,6 +68,12 @@ def _as_int(value: Any, where: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise ConfigError(f"{where}: expected a whole number, got {value!r}")
     return value
+
+
+def _as_number(value: Any, where: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ConfigError(f"{where}: expected a number, got {value!r}")
+    return float(value)
 
 
 def _as_text(value: Any, where: str) -> str:
@@ -90,11 +102,29 @@ def parse_config(data: Any, source: str = "<memory>") -> Config:
         port_match=_as_text(
             serial_data.get("port_match", defaults.port_match), f"{source}: serial.port_match"
         ),
+        settle_seconds=_as_number(
+            serial_data.get("settle_seconds", defaults.settle_seconds),
+            f"{source}: serial.settle_seconds",
+        ),
+        reconnect_attempts=_as_int(
+            serial_data.get("reconnect_attempts", defaults.reconnect_attempts),
+            f"{source}: serial.reconnect_attempts",
+        ),
+        reconnect_delay=_as_number(
+            serial_data.get("reconnect_delay", defaults.reconnect_delay),
+            f"{source}: serial.reconnect_delay",
+        ),
     )
     if serial.baudrate <= 0:
         raise ConfigError(f"{source}: serial.baudrate must be positive, got {serial.baudrate}")
     if serial.port.strip() == "":
         raise ConfigError(f"{source}: serial.port is empty; use 'auto' or a port name like COM4")
+    if serial.settle_seconds < 0:
+        raise ConfigError(f"{source}: serial.settle_seconds must be zero or more")
+    if serial.reconnect_attempts < 0:
+        raise ConfigError(f"{source}: serial.reconnect_attempts must be zero or more")
+    if serial.reconnect_delay < 0:
+        raise ConfigError(f"{source}: serial.reconnect_delay must be zero or more")
 
     camera_data = data.get("camera", {})
     if not isinstance(camera_data, dict):
