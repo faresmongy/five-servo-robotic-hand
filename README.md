@@ -17,11 +17,26 @@ pip install opencv-python mediapipe pyserial
 python roput.py
 ```
 
-Before running, set the serial port to the one your board uses. It is hard-coded as `COM9` in `roput.py`:
+The serial port is not hard-coded. Copy the example settings file and edit it if you need to:
 
-```python
-arduino = serial.Serial('COM9', 115200)
+```bash
+cp roput.config.example.json roput.config.json
 ```
+
+`serial.port` is `auto` by default, which picks the first port whose name or description looks like an Arduino (`Arduino`, `CH340`, `USB Serial`, `usbmodem`, `ttyACM`). To name the port yourself, set it to `COM4`, `/dev/ttyACM0`, or whatever your board shows:
+
+```json
+{ "serial": { "port": "COM4", "baudrate": 115200 } }
+```
+
+Two commands help when the port is wrong:
+
+```bash
+python roput.py --list-ports     # what the system reports
+python roput.py --show-config    # what the script will use, and from which file
+```
+
+`--port COM4` overrides the file for one run, and `ROPUT_CONFIG=/path/to/settings.json` points at a different file. If the chosen port is not there, the script stops with a message that lists the ports it did find instead of failing with a traceback.
 
 Press `q` in the camera window to stop.
 

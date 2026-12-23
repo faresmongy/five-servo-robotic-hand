@@ -4,3 +4,5 @@ __pycache__/
 .vscode/
 venv/
 .env
+# Local settings: the serial port is machine-specific, so it is not committed.
+roput.config.json

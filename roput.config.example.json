@@ -1,0 +1,10 @@
+{
+  "serial": {
+    "port": "auto",
+    "baudrate": 115200,
+    "port_match": "Arduino|CH340|CH341|USB Serial|usbmodem|ttyACM"
+  },
+  "camera": {
+    "index": 0
+  }
+}
