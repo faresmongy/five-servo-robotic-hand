@@ -31,6 +31,63 @@ and writes them to the five servos. A line that fails any of those checks is
 board reset, or a stray character from a noisy cable, cannot move the arm to a
 random position.
 
+## The two directions
+
+The protocol is one-way by design: the computer sends commands, the board sends
+nothing. Both directions are documented here, because a sketch that answers is
+easy to add and the Python side already supports it.
+
+```mermaid
+sequenceDiagram
+    participant P as roput.py
+    participant L as SerialLink
+    participant A as Arduino
+    participant S as Servos
+
+    P->>L: open()
+    L->>A: open the port at 115200
+    A->>A: the board resets, boots, runs Serial.begin(115200)
+    L->>L: wait serial.settle_seconds (2s) for the boot
+    loop every camera frame with a hand in it
+        P->>P: landmarks to angles, filter, clamp
+        P->>L: send_angles(safe angles)
+        L->>L: encode_angles() validates; nothing is sent if it fails
+        L->>A: "90,90,90,90,90\n"
+        A->>A: readStringUntil('\n'), split, check five whole numbers in range
+        alt the line is valid
+            A->>S: write the five angles
+        else the line is malformed or out of range
+            A->>A: ignore it, the arm holds its position
+        end
+    end
+    opt only if the sketch replies (the reference sketch does not)
+        A-->>L: "OK" or an angles line
+        L-->>P: read_line(timeout) returns it, or raises after read_timeout
+    end
+    P->>L: close() on quit
+    L->>A: close the port
+```
+
+### Computer to board
+
+| what | detail |
+| --- | --- |
+| when | once per camera frame that has a hand in it, about 15-30 times a second |
+| what | one ASCII line, `thumb,index,middle,ring,pinky` and a newline |
+| values | whole numbers, `servos.safe_range` (default 10..170) |
+| on a bad value | `ProtocolError`, nothing is written, the script stops with the message |
+| on a write failure | the port is closed, reopened up to `serial.reconnect_attempts` times, and the line is written once more |
+
+### Board to computer
+
+| what | detail |
+| --- | --- |
+| the reference sketch | sends nothing at all |
+| if your sketch replies | `SerialLink.read_line(timeout=None)` reads one line, waiting `serial.read_timeout` (1s) by default |
+| a reply that never comes | `LinkError` saying no reply arrived, so a loop cannot block for ever |
+| reply format | free text; `protocol.parse_line()` reads a line in the same five-number format if the sketch echoes the angles |
+| a reply that is an angles line | `parse_line` returns `{"thumb": .., "index": .., ...}`, validated against the same rules |
+
 ## What the board sends back
 
 Nothing. The protocol is one-way, which keeps the sketch small and the loop
