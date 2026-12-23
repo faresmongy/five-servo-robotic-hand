@@ -24,6 +24,45 @@ That is the whole bill of materials this repository supports. Nothing here
 needs a sensor on the arm itself: the servos are commanded open loop, with no
 position feedback.
 
+## What the servos have to do
+
+The repository names no servo, but it does say what the servos must be able to
+do, because that is what the code assumes:
+
+- **five of them**, one per finger, driven by the board's servo library on a PWM
+  pin each;
+- **positional, roughly 0-180 degrees**, since that is the range the angles are
+  clamped into;
+- **a supply of their own**, 4.8-6 V is the usual range for this class of servo.
+
+For scale, a common hobby choice in this class is the **SG90 micro servo** (9 g,
+4.8-6 V, about 1.8 kg·cm of stall torque at 4.8 V, plastic gears, roughly 180
+degrees: [spec sheet, PCBoard.ca](https://www.pcboard.ca/sg90-servo)). It is an
+example of the class, not a record of what is on the arm.
+
+## What it costs (an estimate, from two shops)
+
+Prices below are what the shops listed on **23 December 2026**, in the shop's own
+currency. They change, they do not include shipping or tax, and local prices
+where you are will differ. Nothing here is a quote.
+
+| part | example part | quantity | unit price | source |
+| --- | --- | --- | --- | --- |
+| servos | SG90 mini servo | 5 | €3.25 | [tinytronics.nl, SG90 Mini Servo](https://www.tinytronics.nl/en/mechanics-and-actuators/motors/servomotors/sg90-mini-servo) |
+| board | Uno R3 compatible, CH340, USB-B | 1 | €8.50 | [tinytronics.nl, Uno R3 - Compatible](https://www.tinytronics.nl/en/development-boards/microcontroller-boards/arduino-compatible/uno-r3-compatible-usb-b) |
+| servo supply | 5 V 2 A switching supply, DC jack | 1 | US$7.95 | [adafruit.com, 5V 2A power supply](https://www.adafruit.com/product/276) |
+| jumper wires, headers | not priced here | - | - | - |
+
+That comes to **€24.75** for the five servos and the board (5 × €3.25 + €8.50),
+plus **US$7.95** for the supply from a different shop, so there is no single
+total in one currency. Wires and a way to mount the servos are extra and not
+priced here, because no source was checked for them.
+
+The board is the part worth being flexible about: any Arduino-compatible board
+with five PWM pins and a USB serial connection will run the sketch, and a
+compatible Uno is cheaper than an official one (the listing above is the
+compatible one).
+
 ## What is missing from this repository
 
 This is worth saying plainly, because the honest state of a hardware project is
