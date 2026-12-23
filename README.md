@@ -6,9 +6,12 @@ A webcam feed goes to MediaPipe's hand tracking. For each of the five fingers th
 
 ## What you need
 
-- Python 3 with `opencv-python`, `mediapipe` and `pyserial`
-- An Arduino with five servos, running a sketch that reads five comma-separated angles from serial
+- Python 3 with `opencv-python`, `mediapipe` and `pyserial` (`pip install -r requirements.txt`)
+- An Arduino with five servos, running the sketch in `arduino/roput_arm/roput_arm.ino`
+- A 5-6 V supply for the servos, separate from the board
 - A webcam
+
+[`docs/HARDWARE.md`](docs/HARDWARE.md) covers the parts and, just as usefully, what this repository does not record: there is no schematic, no photograph of the wiring, and no copy of the sketch that runs on the real arm.
 
 ## Run it
 
@@ -58,6 +61,17 @@ roput_arm/config.py   settings from roput.config.json
 roput_arm/ports.py    which serial port to use
 ```
 
+### Documentation
+
+| document | what it answers |
+| --- | --- |
+| [`docs/MAPPING.md`](docs/MAPPING.md) | which landmarks are used, how a distance becomes an angle, what calibration changes, why the result is approximate |
+| [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | the exact line format, the baud rate, what the board does with a bad line, the timeouts, what happens when the cable is pulled |
+| [`docs/HARDWARE.md`](docs/HARDWARE.md) | the parts, the wiring that can be inferred from the code, and the documentation that is missing |
+| [`docs/FLASHING.md`](docs/FLASHING.md) | flashing the sketch with the Arduino IDE or arduino-cli, and the serial-monitor check before running the script |
+
+### The loop
+
 1. MediaPipe returns 21 hand landmarks per frame.
 2. For each finger, `calc_angle` takes the tip and the base landmark, measures the distance between them and maps it to an angle, with a larger scale for the thumb so its shorter range still spans the servo travel.
 3. The angles are smoothed (`smooth`, factor 0.4) against the previous frame.
@@ -75,7 +89,9 @@ Angles are clamped to `servos.safe_range` (default `[10, 170]`) before they are 
 
 ## Honest limits
 
-The angle is estimated from the distance between two landmarks, not from the real joint angle, so the mapping is approximate and calibrated by eye. These are hobby servos with no position feedback, so the arm follows the hand roughly rather than precisely. Good for a demo, not for anything that needs accuracy.
+The angle is estimated from the distance between two landmarks, not from the real joint angle, so the mapping is approximate; `--calibrate` measures the ends of each finger's travel, which helps, but it does not recover the joint angle. These are hobby servos with no position feedback, so the arm follows the hand roughly rather than precisely. Good for a demo, not for anything that needs accuracy.
+
+There is also no measured accuracy: nothing in this repository says how closely the arm follows a hand, and the sketch in `arduino/` is a reference implementation of the protocol rather than a copy of what runs on the physical arm.
 
 ## Tests
 
