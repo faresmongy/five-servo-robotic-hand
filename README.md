@@ -35,3 +35,15 @@ Press `q` in the camera window to stop.
 ## Honest limits
 
 The angle is estimated from the distance between two landmarks, not from the real joint angle, so the mapping is approximate and calibrated by eye. These are hobby servos with no position feedback, so the arm follows the hand roughly rather than precisely. Good for a demo, not for anything that needs accuracy.
+
+## Tests
+
+There is no automated test suite. The script needs a webcam and an Arduino with five servos on a serial port, and neither can run in CI. The GitHub workflow checks that the file compiles and that it passes ruff.
+
+## Licence
+
+MIT; see [LICENSE](LICENSE).
+
+## Contact
+
+Fares Mongy · [fmongy9@gmail.com](mailto:fmongy9@gmail.com) · [LinkedIn](https://www.linkedin.com/in/fares-mongy-1ba705391)

@@ -28,8 +28,10 @@ def calc_angle(tip, base, scale=2.5):
     dy = tip[1] - base[1]
     dist = math.sqrt(dx * dx + dy * dy)
     angle = int(180 - dist * scale)  # Flip الحركة
-    if angle < 0: angle = 0
-    if angle > 180: angle = 180
+    if angle < 0:
+        angle = 0
+    if angle > 180:
+        angle = 180
     return angle
 
 

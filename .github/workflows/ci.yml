@@ -1,0 +1,29 @@
+name: CI
+
+# There is no test suite: the script needs a webcam and an Arduino with five
+# servos on a serial port, which a runner does not have. This workflow checks
+# that the file still compiles and passes the linter.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: python -m pip install --upgrade pip ruff
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Compile check
+        run: python -m py_compile roput.py
