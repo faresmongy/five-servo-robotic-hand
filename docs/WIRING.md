@@ -1,10 +1,12 @@
 # Wiring
 
-**This is a reference build with example pins, not a record of a particular
-arm.** The pin numbers below are the ones in the sketch
-(`arduino/roput_arm/roput_arm.ino`), chosen because they are PWM-capable on an
-Uno-class board. They are placeholders: put your own pins in the sketch and in
-this table if your wiring is different.
+**The pin numbers below are example values, not a record of the arm in the
+demo.** They are the ones in the sketch (`arduino/roput_arm/roput_arm.ino`),
+chosen because they are PWM-capable on an Uno-class board. The
+[demo](../README.md#demo) shows the real build, including the breadboard the
+servos are wired to, but no photo in this repository resolves which pin goes to
+which servo, so the table stays an example: put your own pins in the sketch and
+in this table if your wiring is different.
 
 ## The pin table
 

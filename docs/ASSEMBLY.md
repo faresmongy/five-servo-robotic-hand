@@ -1,5 +1,7 @@
 # Assembly and run, in order
 
+![The finished build: printed hand, breadboard with servo wiring, laptop running the script](demo/build-still.png)
+
 A numbered procedure from parts on the table to a hand moving five servos. It
 assumes the reference build: example pins, a separate servo supply, an
 Uno-class board. Change the pins to match your own wiring and keep the sketch

@@ -4,6 +4,27 @@ A five-servo robotic hand that mirrors the movement of a human hand in real time
 
 A webcam feed goes to MediaPipe's hand tracking. For each of the five fingers the script measures the distance between the fingertip and the base of that finger, turns it into a 0-180 degree value, smooths it so the servos do not jitter, and writes the five values as one line over the serial port. An Arduino reads that line and drives the servos.
 
+## Demo
+
+![The printed hand on a lace tablecloth beside the laptop running the script](docs/demo/preview.gif)
+
+[Watch the demo video](docs/demo/demo.mp4) (22 seconds, 1.7 MB). The GIF above is
+a six-second close crop of the same recording.
+
+What is on screen, and nothing more: a white printed five-fingered hand lying on
+a lace tablecloth, a breadboard with the servo wiring and a servo beside it, and
+a laptop above them running the Python script. The laptop's screen shows the
+webcam feed with MediaPipe's 21 landmarks drawn over the hand, and the console
+output scrolling below it. The printed fingers move as the hand on the webcam
+feed moves. The face visible in the laptop's camera window is blurred on
+purpose - it is the person holding the hand to the camera, and the blur should
+stay.
+
+The clip shows the loop running on the real arm. It is not a measurement: there
+is no terminal close-up, no slow sweep and no pan across the wiring, and nothing
+in it says how closely the arm follows the hand. A still of the same build is in
+[`docs/HARDWARE.md`](docs/HARDWARE.md).
+
 ## What you need
 
 - Python 3 with `opencv-python`, `mediapipe` and `pyserial` (`pip install -r requirements.txt`)
@@ -11,14 +32,17 @@ A webcam feed goes to MediaPipe's hand tracking. For each of the five fingers th
 - A supply for the servos, separate from the board (hobby servos usually take 5-6 V; the right supply depends on the servos you use, and is not specified here)
 - A webcam
 
-[`docs/HARDWARE.md`](docs/HARDWARE.md) covers the parts and, just as usefully, what this repository does not record: there is no schematic, no photograph of the wiring, and no copy of the sketch that runs on the real arm.
+[`docs/HARDWARE.md`](docs/HARDWARE.md) covers the parts, what they cost, and what is still missing from the record: the demo and the build photo show the real arm, but there is no schematic and no copy of the sketch that runs on it.
 
 ## Run it
 
 ```bash
-pip install opencv-python mediapipe pyserial
+pip install -r requirements.txt
 python roput.py
 ```
+
+Install from `requirements.txt` rather than naming the packages: the mediapipe
+pin in that file is what keeps `mp.solutions.hands` available.
 
 The serial port is not hard-coded. Copy the example settings file and edit it if you need to:
 
@@ -63,11 +87,11 @@ roput_arm/ports.py    which serial port to use
 
 ### Confirm against your hardware
 
-Nothing in this repository is a record of a specific arm. The pins in the sketch,
-the safe angle range, the servo model and the supply are not Fares's build: the
-servo model, the battery and the board model are not named anywhere, and the
-values in the sketch are example values chosen so it is complete and compiles.
-Check all of these before flashing, and change what does not match:
+The [demo](#demo) shows the real arm, but the values in the sketch are not read
+off it. The wiring was never written down as a pin list, and the servo, battery
+and board models are not named anywhere, so the pins and the safe range stay
+example values chosen to make the sketch complete and compile. Check all of
+these before flashing, and change what does not match:
 
 - **Which pin each servo is on.** `PINS` at the top of the sketch is
   `{3, 5, 6, 9, 10}` for thumb, index, middle, ring and pinky: PWM-capable pins

@@ -1,11 +1,19 @@
-# The hardware, and what this repository does not record
+# The hardware: what the build needs, what it cost, and what is not recorded
 
 ## What the project needs
 
-Nothing on this page is a record of a particular arm. The repository names no
-servo model, no battery and no board model, and the values in the sketch are
-example values chosen so it compiles, not Fares's wiring. Everything below is
-what the code implies a build needs, and what to check against your own.
+The [demo](../README.md#demo) and the photo below are the real arm. What this
+page still cannot tell you is which servo model, which battery and which board
+model it uses, or which pin each servo is on: those were never written down, so
+the sketch's pins and safe range stay example values. Everything below is what
+the code implies a build needs, and what to check against your own.
+
+![The build: the printed hand on the table, the breadboard with the servo wiring, and the laptop running the script](demo/build-still.png)
+
+The same build as the demo, in one frame: the printed hand on the lace
+tablecloth, the breadboard carrying the servo wiring, and the laptop running the
+script with the landmark window and the console output. The face in the camera
+window is blurred on purpose.
 
 From the code and the sketch, the arm is:
 
@@ -38,7 +46,7 @@ do, because that is what the code assumes:
 For scale, a common hobby choice in this class is the **SG90 micro servo** (9 g,
 4.8-6 V, about 1.8 kg·cm of stall torque at 4.8 V, plastic gears, roughly 180
 degrees: [spec sheet, PCBoard.ca](https://www.pcboard.ca/sg90-servo)). It is an
-example of the class, not a record of what is on the arm.
+example of the class, not a statement about the servos on the arm.
 
 ## What it costs (an estimate, from two shops)
 
@@ -69,22 +77,24 @@ This is worth saying plainly, because the honest state of a hardware project is
 part of its documentation:
 
 - **No circuit diagram or schematic.** There is no wiring drawing in the repo.
-- **No photographs** of the arm, the wiring, or the board.
-- **No record of the sketch that actually runs on the arm.** The repository had
-  no `.ino` file at all; `arduino/roput_arm/roput_arm.ino` was added as a
-  reference implementation of the protocol in [PROTOCOL.md](PROTOCOL.md), not as
-  a copy of a sketch that was flashed and tested on hardware.
+- **No copy of the sketch that runs on the arm.** The repository had no `.ino`
+  file at all; `arduino/roput_arm/roput_arm.ino` is a reference implementation of
+  the protocol in [PROTOCOL.md](PROTOCOL.md), not a copy of the sketch that is
+  flashed on the arm in the demo.
 - **No servo model, no torque rating, no board model.** "Five hobby servos" and
-  "an Arduino" is as specific as the repository gets.
-- **No pin assignment.** The reference sketch uses pins 3, 5, 6, 9 and 10 for
-  thumb, index, middle, ring and pinky. Those are placeholders chosen to be
-  PWM-capable on an Uno-class board; they have to match the real wiring.
+  "an Arduino" is as specific as the repository gets; the photo shows the build
+  but not the part numbers.
+- **No pin assignment written down.** The reference sketch uses pins 3, 5, 6, 9
+  and 10 for thumb, index, middle, ring and pinky, and the demo shows the servos
+  wired to a breadboard, but neither tells you which pin goes to which servo.
+  Those are placeholders chosen to be PWM-capable on an Uno-class board; they
+  have to match the real wiring.
 - **No measured accuracy.** The README calls the tracking "approximate"; there
   is no test on real hardware that says how close the arm follows the hand.
 
 The three things that would make this documentation complete, in order of
-usefulness: a photograph of the wiring, a schematic or a pin table, and the
-sketch that is actually on the board.
+usefulness: a schematic or a pin table, the sketch that is actually on the board,
+and the part numbers of the servos and the board.
 
 ## If you are wiring it from scratch
 

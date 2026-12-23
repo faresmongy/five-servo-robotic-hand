@@ -12,9 +12,9 @@
 //
 // This is a reference implementation written to match this repository's
 // protocol. The pins, the angle limits and the start angle below are example
-// values chosen so the sketch is complete and compiles; they are not a record
-// of any particular arm. The repository names no servo model, no battery and no
-// board model, and it does not contain the sketch that runs on the physical arm.
+// values chosen so the sketch is complete and compiles; they were not read off
+// the arm in docs/demo. The repository names no servo model, no battery and no
+// board model, and it does not contain the sketch that runs on the real arm.
 //
 // Before flashing, check each of these against your own build:
 //   PINS         which pin each servo signal wire is on
