@@ -13,8 +13,11 @@ which ships with the Arduino IDE.
    shows up, the cable may be a charge-only cable, or the board's USB driver is
    missing.
 4. Open `arduino/roput_arm/roput_arm.ino`.
-5. Check the pin numbers at the top of the sketch against your wiring, and
-   `SAFE_MIN` / `SAFE_MAX` against `servos.safe_range` in `roput.config.json`.
+5. Change the example values at the top of the sketch to match your build:
+   `PINS` to the pins your servo signal wires are on, and `SAFE_MIN` / `SAFE_MAX`
+   to the range your servos reach without pressing against their stops. Keep
+   `servos.safe_range` in `roput.config.json` the same as those two numbers. The
+   sketch ships with example values, not with your wiring.
 6. **Sketch > Verify** to compile, then **Sketch > Upload**.
 7. Open **Tools > Serial Monitor** at **115200 baud**. Type `90,90,90,90,90`
    and press Enter: all five servos should move to the middle of their travel.

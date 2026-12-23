@@ -8,22 +8,38 @@
 // pinky, and writes them to five servos. A line that does not parse is ignored,
 // so the arm stays where it is instead of jumping.
 //
+// EXAMPLE VALUES - CHANGE THESE TO MATCH YOUR OWN HARDWARE.
+//
 // This is a reference implementation written to match this repository's
-// protocol. It is NOT the sketch that runs on the physical arm: the repository
-// has no record of that sketch, so the pins, the angle limits and the servo
-// order below are a starting point to check against your own wiring.
+// protocol. The pins, the angle limits and the start angle below are example
+// values chosen so the sketch is complete and compiles; they are not a record
+// of any particular arm. The repository names no servo model, no battery and no
+// board model, and it does not contain the sketch that runs on the physical arm.
+//
+// Before flashing, check each of these against your own build:
+//   PINS         which pin each servo signal wire is on
+//   SAFE_MIN /   the range the servos you are using can reach without pressing
+//   SAFE_MAX     against their own stops (keep in step with servos.safe_range
+//                in roput.config.json)
+//   power        the servos need their own supply and a common ground; what
+//                that supply is depends on the servos, and is not specified here
 
 #include <Servo.h>
 #include <string.h>
 
-// Servo signal pins. Change these to the pins your servos are on.
+// EXAMPLE VALUES. Servo signal pins, in the order thumb, index, middle, ring,
+// pinky. These are PWM-capable pins on an Uno-class board, chosen so the sketch
+// is complete; put your own wiring here.
 const uint8_t PINS[5] = {3, 5, 6, 9, 10};
 
-// Keep in step with servos.safe_range in roput.config.json. The board refuses
-// anything outside this range even if the Python side lets it through.
+// EXAMPLE VALUES. The range the servos may be driven to, chosen with a margin at
+// each end. Set it for the servos you actually use, and keep it in step with
+// servos.safe_range in roput.config.json: the board refuses anything outside
+// this range even if the Python side lets it through.
 const int SAFE_MIN = 10;
 const int SAFE_MAX = 170;
 
+// EXAMPLE VALUE. Where the servos sit before the first command arrives.
 const int START_ANGLE = 90;
 
 Servo servos[5];

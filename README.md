@@ -8,7 +8,7 @@ A webcam feed goes to MediaPipe's hand tracking. For each of the five fingers th
 
 - Python 3 with `opencv-python`, `mediapipe` and `pyserial` (`pip install -r requirements.txt`)
 - An Arduino with five servos, running the sketch in `arduino/roput_arm/roput_arm.ino`
-- A 5-6 V supply for the servos, separate from the board
+- A supply for the servos, separate from the board (hobby servos usually take 5-6 V; the right supply depends on the servos you use, and is not specified here)
 - A webcam
 
 [`docs/HARDWARE.md`](docs/HARDWARE.md) covers the parts and, just as usefully, what this repository does not record: there is no schematic, no photograph of the wiring, and no copy of the sketch that runs on the real arm.
@@ -60,6 +60,27 @@ roput_arm/serial_link.py  open the port, write one line
 roput_arm/config.py   settings from roput.config.json
 roput_arm/ports.py    which serial port to use
 ```
+
+### Confirm against your hardware
+
+Nothing in this repository is a record of a specific arm. The pins in the sketch,
+the safe angle range, the servo model and the supply are not Fares's build: the
+servo model, the battery and the board model are not named anywhere, and the
+values in the sketch are example values chosen so it is complete and compiles.
+Check all of these before flashing, and change what does not match:
+
+- **Which pin each servo is on.** `PINS` at the top of the sketch is
+  `{3, 5, 6, 9, 10}` for thumb, index, middle, ring and pinky: PWM-capable pins
+  on an Uno-class board, not your wiring. Put your own pins there.
+- **The safe angle range for the servos you actually use.** `SAFE_MIN` and
+  `SAFE_MAX` in the sketch (10 and 170) are an example with a margin at each end.
+  Set them to the range your servos reach without pressing against their stops,
+  and keep `servos.safe_range` in `roput.config.json` the same.
+- **The power supply.** The servos need their own supply with a common ground to
+  the board, because a USB port cannot feed five of them moving together. The
+  voltage and current depend on the servos, and nothing here names a part.
+- **The order of the fingers.** The sketch assumes the pins are in the order
+  thumb, index, middle, ring, pinky, which is also the order of the serial line.
 
 ### Documentation
 

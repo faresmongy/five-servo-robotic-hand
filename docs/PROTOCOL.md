@@ -45,7 +45,8 @@ Validation happens on the Python side first (`roput_arm/protocol.py`):
 - every value must be a real number; text, `None`, `NaN` and infinity are
   rejected
 - every value must be a whole number inside `servos.safe_range` from the
-  config file (default `[10, 170]`)
+  config file (the default is `[10, 170]`, an example with a margin at each end;
+  set it for the servos you use)
 - exactly five values, one per finger, no extras
 
 A rejected value raises `ProtocolError` and **nothing is written**, so a bug in

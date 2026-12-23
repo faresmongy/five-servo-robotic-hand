@@ -2,13 +2,19 @@
 
 ## What the project needs
 
+Nothing on this page is a record of a particular arm. The repository names no
+servo model, no battery and no board model, and the values in the sketch are
+example values chosen so it compiles, not Fares's wiring. Everything below is
+what the code implies a build needs, and what to check against your own.
+
 From the code and the sketch, the arm is:
 
 - **one Arduino board** with a USB connection to the computer, since the script
   talks to it over a serial port at 115200 baud;
 - **five hobby servos**, one per finger, driven by the board's servo library;
-- **a separate 5-6 V supply for the servos**, with its ground connected to the
-  board's ground. A USB port cannot supply the current five servos draw when
+- **a separate supply for the servos**, with its ground connected to the
+  board's ground (hobby servos usually take 5-6 V; the right voltage and current
+  depend on the servos, and no part is named here). A USB port cannot supply the current five servos draw when
   they move together, and powering them from the board's 5 V pin browns out the
   board mid-move;
 - **a webcam** the computer can open with OpenCV (index 0 by default, see
